@@ -26,6 +26,36 @@ Unified HUD (Heads-Up Display) for CLI coding tools — 在终端状态栏实时
 | 85-95% | 红色 | 显示 token 明细 (如 180k/200k) |
 | > 95% | 红色 | ⚠ COMPACT 警告 |
 
+## 与 claude-hud 的兼容性
+
+Claude Code 的 `statusLine` 是**单值字段**（不是数组），同一时刻只能有一个 statusline 插件生效。如果你已经安装了 [claude-hud](https://github.com/jarrodwatts/claude-hud)，安装 coder-hud 后两者会冲突。
+
+**切换方式：**
+
+```bash
+# 查看当前使用的 statusline
+./scripts/switch-hud.sh status
+
+# 切换到 coder-hud
+./scripts/switch-hud.sh coder-hud
+
+# 切回 claude-hud
+./scripts/switch-hud.sh claude-hud
+```
+
+> 需要 `jq`。切换后新开 Claude Code 会话即生效。
+
+**区别对比：**
+
+| | claude-hud | coder-hud |
+|---|---|---|
+| 平台 | 仅 Claude Code | Claude + Codex + Gemini |
+| 费用显示 | ❌ | ✅ `$0.08 +156/-23` |
+| 工具/代理追踪 | ✅ | ✅ |
+| 待办事项 | ✅ | ✅ |
+| 多行模式 | ✅ | ✅ |
+| 成熟度 | 稳定 | 新项目 |
+
 ## 安装
 
 ### 方式一：Claude Code 插件安装（推荐）
