@@ -12,7 +12,14 @@
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
     "lint": "tsc --noEmit"
   },
-  "keywords": ["cli", "hud", "codex", "gemini", "claude", "statusline"],
+  "keywords": [
+    "cli",
+    "hud",
+    "codex",
+    "gemini",
+    "claude",
+    "statusline"
+  ],
   "license": "MIT",
   "devDependencies": {
     "@types/jest": "^29.5.12",
@@ -21,8 +28,5 @@
     "ts-jest": "^29.1.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.0"
-  },
-  "dependencies": {
-    "smol-toml": "^1.3.0"
   }
 }
