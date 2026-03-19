@@ -42,6 +42,15 @@ export function renderSessionLine(ctx: HudContext): string {
     parts.push(colorize(configParts.join(' · '), colors.gray));
   }
 
+  // Cost (Claude Code)
+  if (ctx.cost?.totalCostUsd != null && ctx.cost.totalCostUsd > 0) {
+    const costStr = `$${ctx.cost.totalCostUsd.toFixed(4)}`;
+    const linesStr = (ctx.cost.linesAdded != null || ctx.cost.linesRemoved != null)
+      ? ` +${ctx.cost.linesAdded ?? 0}/-${ctx.cost.linesRemoved ?? 0}`
+      : '';
+    parts.push(colorize(`${costStr}${linesStr}`, colors.gray));
+  }
+
   // Git branch
   if (ctx.gitBranch) {
     parts.push(colorize(ctx.gitBranch, colors.magenta));

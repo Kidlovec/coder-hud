@@ -54,6 +54,7 @@ async function main(): Promise<void> {
       platform: (forcePlatform || 'codex') as Platform,
       model: forcePlatform === 'gemini' ? 'gemini-2.5-pro' : forcePlatform === 'claude' ? 'Sonnet 4.6' : 'gpt-5.4',
       contextUsage: { usedTokens: 37000, totalTokens: 200000, percentage: 19 },
+      cost: { totalCostUsd: 0.0847, linesAdded: 156, linesRemoved: 23 },
       tools: [
         { id: '1', name: 'Read', status: 'completed', startTime: Date.now() - 5000 },
         { id: '2', name: 'Read', status: 'completed', startTime: Date.now() - 4000 },
@@ -100,6 +101,7 @@ async function main(): Promise<void> {
     platform: partial.platform || platform,
     model: partial.model || 'unknown',
     contextUsage: partial.contextUsage || null,
+    cost: partial.cost,
     tools: partial.tools || [],
     agents: partial.agents || [],
     todos: partial.todos || [],

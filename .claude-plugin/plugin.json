@@ -1,0 +1,11 @@
+{
+  "name": "coder-hud",
+  "description": "Unified statusline HUD for Claude Code / Codex CLI / Gemini CLI — context usage, tool activity, agent tracking",
+  "version": "0.1.0",
+  "author": {
+    "name": "kidlovec"
+  },
+  "repository": "https://github.com/kidlovec/coder-hud",
+  "license": "MIT",
+  "keywords": ["statusline", "hud", "context", "tokens", "tools"]
+}

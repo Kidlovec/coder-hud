@@ -28,26 +28,47 @@ Unified HUD (Heads-Up Display) for CLI coding tools — 在终端状态栏实时
 
 ## 安装
 
-### 方式一：从源码构建
+### 方式一：Claude Code 插件安装（推荐）
 
 ```bash
-git clone https://github.com/your-username/coder-hud.git
+# 1. 添加 marketplace（首次）
+/plugin marketplace add kidlovec/coder-hud
+
+# 2. 安装插件
+/plugin install coder-hud@coder-hud
+
+# 项目级安装（团队共享）
+/plugin install coder-hud@coder-hud --scope project
+```
+
+### 方式二：手动配置 statusline
+
+```bash
+git clone https://github.com/kidlovec/coder-hud.git
 cd coder-hud
-npm install
-npm run build
+npm install && npm run build
 ```
 
-构建后可全局链接：
+然后在 `~/.claude/settings.json` 中添加：
 
-```bash
-npm link
-# 之后可直接使用 coder-hud 命令
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node /absolute/path/to/coder-hud/dist/index.js",
+    "padding": 2
+  }
+}
 ```
 
-### 方式二：直接运行（开发模式）
+### 方式三：npm 全局安装
 
 ```bash
-npx ts-node src/index.ts --demo
+# 从源码
+cd coder-hud && npm install && npm run build && npm link
+
+# 之后可直接使用
+coder-hud --demo
 ```
 
 ## 使用方式
@@ -67,19 +88,54 @@ coder-hud --demo --platform=codex
 coder-hud --demo --platform=gemini
 ```
 
-### 2. 接入 Claude Code（statusline）
+### 2. 接入 Claude Code
+
+**方式 A：插件安装（见上方）** — 安装后自动生效，无需手动配置。
+
+**方式 B：手动 statusline 配置**
 
 在 `~/.claude/settings.json` 中配置：
 
 ```json
 {
   "statusLine": {
-    "command": "node /path/to/coder-hud/dist/index.js"
+    "type": "command",
+    "command": "node /path/to/coder-hud/dist/index.js",
+    "padding": 2
   }
 }
 ```
 
-Claude Code 每 ~300ms 通过 stdin 发送 JSON，coder-hud 自动解析并输出状态行。
+Claude Code 每次 assistant 消息后通过 stdin 发送 JSON（约 300ms 去抖），coder-hud 解析后输出状态行到 stdout。
+
+**stdin 数据结构**（Claude Code 传入）:
+
+```jsonc
+{
+  "model": { "id": "claude-opus-4-6", "display_name": "Opus" },
+  "context_window": {
+    "context_window_size": 200000,
+    "used_percentage": 19,
+    "current_usage": {
+      "input_tokens": 8500,
+      "output_tokens": 1200,
+      "cache_creation_input_tokens": 5000,
+      "cache_read_input_tokens": 2000
+    }
+  },
+  "cost": {
+    "total_cost_usd": 0.0123,
+    "total_duration_ms": 45000,
+    "total_lines_added": 156,
+    "total_lines_removed": 23
+  },
+  "transcript_path": "/path/to/transcript.jsonl",
+  "cwd": "/current/working/directory",
+  "session_id": "abc123...",
+  "version": "2.1.79"
+  // 可选字段：vim, agent, worktree（仅在相关功能激活时存在）
+}
+```
 
 ### 3. 接入 Codex CLI（statusline）
 

@@ -41,10 +41,18 @@ export interface ConfigInfo {
   rules: number;
 }
 
+export interface CostInfo {
+  totalCostUsd?: number;
+  totalDurationMs?: number;
+  linesAdded?: number;
+  linesRemoved?: number;
+}
+
 export interface HudContext {
   platform: Platform;
   model: string;
   contextUsage: ContextUsage | null;
+  cost?: CostInfo;
   tools: ToolActivity[];
   agents: AgentActivity[];
   todos: TodoItem[];
@@ -58,13 +66,28 @@ export interface HudContext {
 // ---- Claude Code stdin types ----
 
 export interface ClaudeStdinData {
-  model: { display_name: string };
+  model: { id?: string; display_name: string };
   context_window: {
-    current_usage: { input_tokens: number };
     context_window_size: number;
+    used_percentage?: number;
+    remaining_percentage?: number;
+    current_usage: {
+      input_tokens: number;
+      output_tokens?: number;
+      cache_creation_input_tokens?: number;
+      cache_read_input_tokens?: number;
+    };
+  };
+  cost?: {
+    total_cost_usd?: number;
+    total_duration_ms?: number;
+    total_lines_added?: number;
+    total_lines_removed?: number;
   };
   transcript_path: string;
   cwd: string;
+  session_id?: string;
+  version?: string;
 }
 
 // ---- Codex CLI stdin types ----

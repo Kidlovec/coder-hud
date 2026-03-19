@@ -8,6 +8,7 @@ import {
   AgentActivity,
   TodoItem,
   ConfigInfo,
+  CostInfo,
 } from '../types';
 
 export class ClaudeAdapter implements HudAdapter {
@@ -17,8 +18,21 @@ export class ClaudeAdapter implements HudAdapter {
     const data: ClaudeStdinData = JSON.parse(raw);
     const used = data.context_window.current_usage.input_tokens;
     const total = data.context_window.context_window_size;
+    // Prefer pre-calculated percentage from Claude Code if available
+    const percentage = data.context_window.used_percentage
+      ?? (total > 0 ? Math.round((used / total) * 100) : 0);
 
     const transcript = await this.parseTranscript(data.transcript_path, data.cwd);
+
+    let cost: CostInfo | undefined;
+    if (data.cost) {
+      cost = {
+        totalCostUsd: data.cost.total_cost_usd,
+        totalDurationMs: data.cost.total_duration_ms,
+        linesAdded: data.cost.total_lines_added,
+        linesRemoved: data.cost.total_lines_removed,
+      };
+    }
 
     return {
       platform: 'claude',
@@ -26,9 +40,11 @@ export class ClaudeAdapter implements HudAdapter {
       contextUsage: {
         usedTokens: used,
         totalTokens: total,
-        percentage: total > 0 ? Math.round((used / total) * 100) : 0,
+        percentage,
       },
+      cost,
       cwd: data.cwd,
+      sessionId: data.session_id,
       ...transcript,
     };
   }
