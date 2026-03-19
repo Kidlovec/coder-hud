@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.2.0 — 2026-03-20
+
+### Claude Code 插件支持 + 费用显示
+
+**新增功能:**
+- `.claude-plugin/plugin.json` 插件清单，支持 `/plugin install` 分发
+- 解析 Claude Code 完整 stdin 结构：`cost`（USD 费用、代码行增删）、`used_percentage`、`session_id`、`version`
+- 状态栏新增费用显示：`$0.0847 +156/-23`
+- 优先使用 Claude Code 预计算的 `used_percentage`，fallback 到手动计算
+
+**claude-hud 兼容性:**
+- `statusLine` 是单值字段，coder-hud 与 claude-hud 不能同时生效
+- 新增 `scripts/switch-hud.sh` 脚本，支持在两者之间快速切换
+- README 新增兼容性说明和功能对比表
+
+**清理:**
+- 移除未使用的 `smol-toml` 依赖
+
+---
+
 ## v0.1.0 — 2026-03-20
 
 ### 初始版本
