@@ -93,7 +93,7 @@ export interface ClaudeStdinData {
 // ---- Codex CLI stdin types ----
 
 export interface CodexStdinData {
-  session_id: string;
+  session_id?: string;
   cwd: string;
   model: string;
   context_window?: {
@@ -113,6 +113,7 @@ export interface HudAdapter {
     agents: AgentActivity[];
     todos: TodoItem[];
     sessionStart?: number;
+    contextUsage?: ContextUsage | null;
   }>;
   readConfig(cwd: string): Promise<ConfigInfo>;
 }

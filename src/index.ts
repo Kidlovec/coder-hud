@@ -37,11 +37,66 @@ function readStdinSync(): string {
   return Buffer.concat(chunks).toString('utf-8').trim();
 }
 
+async function watchMode(platform: Platform, multiline: boolean, intervalMs: number): Promise<void> {
+  if (platform === 'codex') {
+    const adapter = getAdapter('codex') as CodexAdapter;
+    const clearScreen = '\x1B[2J\x1B[H';
+
+    const tick = async () => {
+      const sessionFile = adapter.findLatestSession();
+      if (!sessionFile) {
+        process.stdout.write(clearScreen + '\x1B[90mWaiting for Codex session...\x1B[0m\n');
+        return;
+      }
+
+      const parsed = adapter.parseSessionFile(sessionFile);
+      const cwd = process.cwd();
+      const config = await adapter.readConfig(cwd);
+      const gitBranch = getGitBranch(cwd);
+      const duration = parsed.sessionStart
+        ? Math.round((Date.now() - parsed.sessionStart) / 1000)
+        : 0;
+
+      const ctx: HudContext = {
+        platform: 'codex',
+        model: parsed.model || 'unknown',
+        contextUsage: parsed.contextUsage || null,
+        tools: parsed.tools,
+        agents: parsed.agents,
+        todos: parsed.todos,
+        config,
+        duration,
+        gitBranch,
+        cwd,
+        sessionId: parsed.sessionId,
+      };
+
+      process.stdout.write(clearScreen + render(ctx, { multiline: true }) + '\n');
+    };
+
+    await tick();
+    setInterval(() => { tick().catch(() => {}); }, intervalMs);
+
+    // Keep the process alive
+    await new Promise<void>(() => {});
+  }
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const multiline = args.includes('--multiline') || args.includes('-m');
   const forcePlatform = args.find(a => a.startsWith('--platform='))?.split('=')[1] as Platform | undefined;
   const demoMode = args.includes('--demo');
+  const watchFlag = args.includes('--watch') || args.includes('-w');
+  const intervalArg = args.find(a => a.startsWith('--interval='))?.split('=')[1];
+  const intervalMs = intervalArg ? parseInt(intervalArg, 10) * 1000 : 2000;
+
+  // Watch mode: poll session files and refresh display
+  if (watchFlag) {
+    const platform = forcePlatform || 'codex';
+    await watchMode(platform, multiline, intervalMs);
+    return;
+  }
 
   let stdinRaw = '';
   if (!process.stdin.isTTY) {
